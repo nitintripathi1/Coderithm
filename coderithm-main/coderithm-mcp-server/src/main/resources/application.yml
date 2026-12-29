@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: coderithm-mcp-server
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  # ── Read-Only DataSource for MCP SQL & Repo Stats Tools ──
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:coderithm}
+    username: ${MCP_DB_USERNAME:coderithm_readonly}
+    password: ${MCP_DB_PASSWORD:coderithm_readonly}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      read-only: true
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 10000
+      initialization-fail-timeout: -1
+
+  # ── Spring AI MCP Server (WebMVC SSE Transport) ──
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: coderithm-mcp-server
+        version: 0.1.0
+        type: SYNC
+        instructions: "Coderithm MCP server providing read-only GitHub/SQL repository tools and guarded write actions."
+        sse-endpoint: /sse
+        sse-message-endpoint: /mcp/message
+        stdio: false
+
+coderithm:
+  mcp:
+    github:
+      base-url: ${GITHUB_API_BASE_URL:https://api.github.com}
+      token: ${GITHUB_TOKEN:}
+      connect-timeout-seconds: ${MCP_GITHUB_CONNECT_TIMEOUT_SECONDS:10}
+      read-timeout-seconds: ${MCP_GITHUB_READ_TIMEOUT_SECONDS:20}
+    sql:
+      statement-timeout-ms: ${MCP_SQL_STATEMENT_TIMEOUT_MS:3000}
+      max-rows: ${MCP_SQL_MAX_ROWS:50}
+
+# ── Server ──
+server:
+  port: ${MCP_SERVER_PORT:8081}
+  shutdown: graceful
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 256KB
+    max-swallow-size: 256KB
+
+# ── Actuator ──
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    tags:
+      application: coderithm-mcp-server
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# ── Logging ──
+logging:
+  level:
+    root: INFO
+    com.coderithm: INFO

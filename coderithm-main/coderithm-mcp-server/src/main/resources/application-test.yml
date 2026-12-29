@@ -1,0 +1,4 @@
+# Test profile overrides
+logging:
+  level:
+    com.coderithm: DEBUG

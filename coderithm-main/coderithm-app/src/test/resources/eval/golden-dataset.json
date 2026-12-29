@@ -1,0 +1,254 @@
+[
+  {
+    "id": "Q01",
+    "category": "auth",
+    "question": "How does JwtTokenService enforce HMAC-SHA256 signing key entropy and verify token_type claims?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/auth/JwtTokenService.java"],
+    "expectedKeywords": ["MIN_SECRET_BYTES", "validateEntropy", "TOKEN_TYPE_ACCESS", "parseAndVerify"]
+  },
+  {
+    "id": "Q02",
+    "category": "auth",
+    "question": "What happens inside BearerAuthFilter when an Authorization header exceeds MAX_TOKEN_CHARS?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/auth/BearerAuthFilter.java"],
+    "expectedKeywords": ["MAX_TOKEN_CHARS", "clearContext", "BEARER_PREFIX", "SimpleGrantedAuthority"]
+  },
+  {
+    "id": "Q03",
+    "category": "auth",
+    "question": "How does AuthSessionService detect refresh token replay attacks and revoke token families?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/auth/AuthSessionService.java"],
+    "expectedKeywords": ["revokeFamily", "sha256Hex", "isRevoked", "BCrypt"]
+  },
+  {
+    "id": "Q04",
+    "category": "auth",
+    "question": "Which security response headers and stateless session rules are configured in SecurityFilterConfiguration?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/auth/SecurityFilterConfiguration.java"],
+    "expectedKeywords": ["STATELESS", "frameOptions", "ReferrerPolicy", "NO_REFERRER"]
+  },
+  {
+    "id": "Q05",
+    "category": "auth",
+    "question": "Explain password complexity validation and case-insensitive email normalization during account signup.",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/auth/AuthSessionService.java"],
+    "expectedKeywords": ["normalizeEmail", "PasswordEncoder", "ConflictException", "Role.USER"]
+  },
+  {
+    "id": "Q06",
+    "category": "repo",
+    "question": "How does ProjectWorkspaceService enforce tenant ownership checks before deleting a project?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/repo/ProjectWorkspaceService.java"],
+    "expectedKeywords": ["requireOwnedProject", "ForbiddenException", "ProjectCacheInvalidatedEvent", "ownerId"]
+  },
+  {
+    "id": "Q07",
+    "category": "repo",
+    "question": "How does RemoteUrlGuard prevent SSRF attacks targeting 169.254.169.254 cloud metadata or RFC1918 networks?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/repo/RemoteUrlGuard.java"],
+    "expectedKeywords": ["isLinkLocalAddress", "isSiteLocalAddress", "isLoopbackAddress", "resolveAll"]
+  },
+  {
+    "id": "Q08",
+    "category": "repo",
+    "question": "Which branch name characters and dot traversal patterns are rejected by validateBranchReference?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/repo/RemoteUrlGuard.java"],
+    "expectedKeywords": ["validateBranchReference", "SAFE_BRANCH", "contains(\"..\")", "startsWith(\"-\")"]
+  },
+  {
+    "id": "Q09",
+    "category": "ingestion",
+    "question": "How does GitWorkspaceCloner enforce shallow depth, submodule disabling, and clone size deadlines?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/ingestion/GitWorkspaceCloner.java"],
+    "expectedKeywords": ["setDepth", "setCloneSubmodules", "DeadlineProgressMonitor", "enforceSizeBudget"]
+  },
+  {
+    "id": "Q10",
+    "category": "ingestion",
+    "question": "Which build directories and symlink paths are skipped during repository file walking in SourceFileScanner?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/ingestion/SourceFileScanner.java"],
+    "expectedKeywords": ["node_modules", "isSymbolicLink", "MAX_FILE_COUNT", "CodingErrorAction"]
+  },
+  {
+    "id": "Q11",
+    "category": "ingestion",
+    "question": "How does CredentialScanner detect Anthropic keys, database URIs, and skip placeholder strings?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/ingestion/CredentialScanner.java"],
+    "expectedKeywords": ["ANTHROPIC_API_KEY", "DATABASE_CREDENTIAL_URI", "isPlaceholder", "SECRET_DETECTED"]
+  },
+  {
+    "id": "Q12",
+    "category": "ingestion",
+    "question": "How does CodeSegmenter preserve Java class/method boundaries and calculate sliding window overlap?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/ingestion/CodeSegmenter.java"],
+    "expectedKeywords": ["scanBraceDepth", "overlapLines", "maxChunkLines", "splitMarkdownSections"]
+  },
+  {
+    "id": "Q13",
+    "category": "ingestion",
+    "question": "What happens in IngestionOrchestrator when cloning succeeds but embedding fails partway through?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/ingestion/IngestionOrchestrator.java"],
+    "expectedKeywords": ["markFailed", "reindex", "recordIngestionFailure", "applyAtomicSnapshot"]
+  },
+  {
+    "id": "Q14",
+    "category": "embedding",
+    "question": "How does VectorEmbeddingClient implement exponential backoff and enforce 768 output dimensions?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/embedding/VectorEmbeddingClient.java"],
+    "expectedKeywords": ["FIXED_DIMENSIONS", "batchEmbedContents", "initialBackoffMillis", "x-goog-api-key"]
+  },
+  {
+    "id": "Q15",
+    "category": "embedding",
+    "question": "How does EmbeddingIndexRepository reuse existing vectors by SHA-256 content_hash and prevent model drift?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/embedding/EmbeddingIndexRepository.java"],
+    "expectedKeywords": ["findReusableEmbeddings", "IncompatibleEmbeddingModelException", "content_hash", "embedding_model"]
+  },
+  {
+    "id": "Q16",
+    "category": "embedding",
+    "question": "Explain how cosine distance similarity queries filter by repo_id and JSONB language metadata.",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/embedding/EmbeddingIndexRepository.java"],
+    "expectedKeywords": ["vector_cosine_ops", "similaritySearch", "repo_id", "metadata"]
+  },
+  {
+    "id": "Q17",
+    "category": "rag",
+    "question": "How does HybridContextAssembler combine vector and keyword ranks using Reciprocal Rank Fusion?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/rag/HybridContextAssembler.java"],
+    "expectedKeywords": ["rrfK", "1.0 / (rrfK + rank)", "vectorRank", "keywordRank"]
+  },
+  {
+    "id": "Q18",
+    "category": "rag",
+    "question": "How does FullTextCodeFinder build weighted tsvector queries alongside exact identifier strpos matches?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/rag/FullTextCodeFinder.java"],
+    "expectedKeywords": ["ts_rank_cd", "to_tsquery", "strpos", "extractExactIdentifiers"]
+  },
+  {
+    "id": "Q19",
+    "category": "rag",
+    "question": "How does GroundedCitationVerifier reject hallucinated UUIDs and resolve start_line and end_line?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/rag/GroundedCitationVerifier.java"],
+    "expectedKeywords": ["citedChunkIds", "INSUFFICIENT_CONTEXT", "startLine", "endLine"]
+  },
+  {
+    "id": "Q20",
+    "category": "rag",
+    "question": "How does PromptSafetyEnvelope isolate untrusted repository chunks and block delimiter breakouts?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/rag/PromptSafetyEnvelope.java"],
+    "expectedKeywords": ["retrieved_context", "FILTERED_UNTRUSTED_INSTRUCTION", "validateUserPrompt", "escapeAttr"]
+  },
+  {
+    "id": "Q21",
+    "category": "streaming_redis",
+    "question": "How does StreamSseTokenExtractor strip trailing citation sentinel blocks from incremental SSE tokens?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/stream/StreamSseTokenExtractor.java"],
+    "expectedKeywords": ["START_MARKER", "CODERITHM_CITATIONS", "longestSuffixMatchingMarkerPrefix", "flushLength"]
+  },
+  {
+    "id": "Q22",
+    "category": "streaming_redis",
+    "question": "What Redis key schema and TTL eviction pattern does AnswerCacheStore use after repository re-indexing?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/stream/AnswerCacheStore.java"],
+    "expectedKeywords": ["qcache:entry:", "invalidateRepoCache", "computeExactCacheHash", "ttlSeconds"]
+  },
+  {
+    "id": "Q23",
+    "category": "streaming_redis",
+    "question": "How does RedisRateLimiter configure Bucket4j token buckets and report Retry-After headers?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/stream/RedisRateLimiter.java"],
+    "expectedKeywords": ["ConsumptionProbe", "refillGreedy", "RateLimitExceededException", "Retry-After"]
+  },
+  {
+    "id": "Q24",
+    "category": "streaming_redis",
+    "question": "How does ChatTurnMemoryStore bound recent conversation history across Redis and PostgreSQL?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/stream/ChatTurnMemoryStore.java"],
+    "expectedKeywords": ["maxHistoryMessages", "leftPush", "loadFallbackFromDb", "conversationId"]
+  },
+  {
+    "id": "Q25",
+    "category": "mcp_agent",
+    "question": "How does SqlSafetyValidator block quoted table names, PG_SLEEP, and FOR SHARE clauses?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/mcp/SqlSafetyValidator.java"],
+    "expectedKeywords": ["FORBIDDEN_KEYWORDS", "identifierNormalized", "DOLLAR_QUOTE", "RESTRICTED_TABLES"]
+  },
+  {
+    "id": "Q26",
+    "category": "mcp_agent",
+    "question": "How does AgentApprovalWorkflow require human confirmation before create_issue can execute?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/mcp/AgentApprovalWorkflow.java"],
+    "expectedKeywords": ["PENDING", "confirmAction", "rejectAction", "ToolAuditOutcome"]
+  },
+  {
+    "id": "Q27",
+    "category": "mcp_agent",
+    "question": "How does IntentClassificationRouter choose between QUESTION, ACTION, and BOTH execution paths?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/mcp/IntentClassificationRouter.java"],
+    "expectedKeywords": ["AgentRoute.QUESTION", "AgentRoute.ACTION", "AgentRoute.BOTH", "hasActionSignals"]
+  },
+  {
+    "id": "Q28",
+    "category": "mcp_agent",
+    "question": "How does ToolGuardPolicy bind MCP tool arguments to the authenticated user's repository?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/mcp/ToolGuardPolicy.java"],
+    "expectedKeywords": ["ALL_ALLOWED_TOOLS", "validateAndScopeArguments", "extractExpectedOwnerRepo", "ForbiddenException"]
+  },
+  {
+    "id": "Q29",
+    "category": "config_db",
+    "question": "Which Flyway SQL table definitions configure the 768-dimension HNSW cosine similarity index?",
+    "expectedFilePaths": ["db/migration/V8__create_chunk_embeddings_table.sql"],
+    "expectedKeywords": ["vector(768)", "USING hnsw", "vector_cosine_ops", "chunk_embeddings"]
+  },
+  {
+    "id": "Q30",
+    "category": "config_db",
+    "question": "What permissions are granted and denied to the coderithm_readonly PostgreSQL role?",
+    "expectedFilePaths": ["db/migration/V11__create_mcp_agent_tables_and_readonly_role.sql"],
+    "expectedKeywords": ["coderithm_readonly", "default_transaction_read_only", "pending_actions", "tool_audit_logs"]
+  },
+  {
+    "id": "Q31",
+    "category": "config_db",
+    "question": "Where are connection timeouts, pool sizes, and Bucket4j rate-limit defaults configured in YAML?",
+    "expectedFilePaths": ["src/main/resources/application.yml"],
+    "expectedKeywords": ["maximum-pool-size", "rate-limit", "connect-timeout-seconds", "max-body-bytes"]
+  },
+  {
+    "id": "Q32",
+    "category": "config_db",
+    "question": "Look up architectural documentation describing hybrid retrieval fusion and human approval guarantees.",
+    "expectedFilePaths": ["README.md"],
+    "expectedKeywords": ["Reciprocal Rank Fusion", "Human-in-the-Loop", "Prometheus", "pgvector"]
+  },
+  {
+    "id": "Q33",
+    "category": "rag",
+    "question": "Which file implements the REST controller exposing /api/repos/{id}/search and /api/repos/{id}/conversations?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/rag/RagQueryController.java"],
+    "expectedKeywords": ["HybridSearchRequest", "ConversationDetailResponse", "@PostMapping", "AuthenticatedUser"]
+  },
+  {
+    "id": "Q34",
+    "category": "auth",
+    "question": "Check source files under platform auth package handling exception mapping to HTTP 401 and 403 JSON responses.",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/auth/SecurityFilterConfiguration.java", "src/main/java/com/acme/platform/common/GlobalApiExceptionAdvice.java"],
+    "expectedKeywords": ["AuthenticationEntryPoint", "AccessDeniedHandler", "ApiErrorResponse", "UNAUTHORIZED"]
+  },
+  {
+    "id": "Q35",
+    "category": "ingestion",
+    "question": "Which filter protects JSON endpoints from chunked request bodies above 256 KB with HTTP 413?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/common/PayloadSizeGuardFilter.java"],
+    "expectedKeywords": ["PAYLOAD_TOO_LARGE", "maxBodyBytes", "BoundedBodyRequestWrapper", "OncePerRequestFilter"]
+  },
+  {
+    "id": "Q36",
+    "category": "mcp_agent",
+    "question": "How does SensitiveOutputMasker redact PII such as SSNs, Luhn credit cards, and Bearer secrets in logs?",
+    "expectedFilePaths": ["src/main/java/com/acme/platform/common/SensitiveOutputMasker.java"],
+    "expectedKeywords": ["passesLuhn", "REDACTED_SSN", "REDACTED_CARD", "sanitizeArgumentMap"]
+  }
+]

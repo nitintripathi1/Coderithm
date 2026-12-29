@@ -1,0 +1,184 @@
+spring:
+  application:
+    name: coderithm-app
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  # ── DataSource ──
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:coderithm}
+    username: ${DB_USERNAME:coderithm}
+    password: ${DB_PASSWORD:coderithm}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+
+  # ── JPA ──
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  # ── Flyway ──
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+  # ── Redis ──
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+
+  # ── Spring AI MCP Client ──
+  ai:
+    mcp:
+      client:
+        enabled: true
+        name: coderithm-app-mcp-client
+        version: 0.1.0
+        type: SYNC
+        initialized: false
+        request-timeout: ${MCP_CLIENT_REQUEST_TIMEOUT_SECONDS:15}s
+        toolcallback:
+          enabled: false
+        sse:
+          connections:
+            coderithm-mcp-server:
+              url: ${MCP_SERVER_URL:http://localhost:8081}
+
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+
+# ── Server ──
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 256KB
+    max-swallow-size: 256KB
+
+# ── Actuator ──
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+  metrics:
+    tags:
+      application: coderithm-app
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        coderithm.rag.retrieval.latency: true
+        coderithm.llm.latency: true
+        coderithm.embedding.latency: true
+        coderithm.mcp.tool.latency: true
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
+
+# ── Security & JWT ──
+coderithm:
+  security:
+    request:
+      max-body-bytes: ${SECURITY_MAX_REQUEST_BYTES:262144}
+    auth-rate-limit:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      capacity: ${AUTH_RATE_LIMIT_CAPACITY:30}
+      refill-tokens: ${AUTH_RATE_LIMIT_REFILL_TOKENS:30}
+      refill-period-seconds: ${AUTH_RATE_LIMIT_REFILL_PERIOD_SECONDS:60}
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:coderithm}
+      access-token-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:900}
+      refresh-token-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:604800}
+  ingestion:
+    workspace-dir: ${INGESTION_WORKSPACE_DIR:${java.io.tmpdir}/coderithm-workspaces}
+    clone-timeout-seconds: ${INGESTION_CLONE_TIMEOUT_SECONDS:60}
+    max-repo-size-bytes: ${INGESTION_MAX_REPO_SIZE_BYTES:52428800}
+    max-file-size-bytes: ${INGESTION_MAX_FILE_SIZE_BYTES:524288}
+    max-file-count: ${INGESTION_MAX_FILE_COUNT:5000}
+    executor-core-pool-size: ${INGESTION_EXECUTOR_CORE_POOL_SIZE:2}
+    executor-max-pool-size: ${INGESTION_EXECUTOR_MAX_POOL_SIZE:2}
+    executor-queue-capacity: ${INGESTION_EXECUTOR_QUEUE_CAPACITY:4}
+    chunking:
+      max-chunk-lines: ${INGESTION_CHUNK_MAX_LINES:80}
+      overlap-lines: ${INGESTION_CHUNK_OVERLAP_LINES:15}
+      max-chunk-chars: ${INGESTION_CHUNK_MAX_CHARS:4000}
+  ai:
+    embedding:
+      provider: gemini
+      api-key: ${GEMINI_API_KEY:}
+      base-url: ${GEMINI_EMBEDDING_BASE_URL:https://generativelanguage.googleapis.com}
+      model: ${GEMINI_EMBEDDING_MODEL:text-embedding-004}
+      dimensions: 768
+      batch-size: ${GEMINI_EMBEDDING_BATCH_SIZE:24}
+      connect-timeout-seconds: ${GEMINI_EMBEDDING_CONNECT_TIMEOUT_SECONDS:10}
+      read-timeout-seconds: ${GEMINI_EMBEDDING_READ_TIMEOUT_SECONDS:30}
+      max-retries: ${GEMINI_EMBEDDING_MAX_RETRIES:3}
+      initial-backoff-millis: ${GEMINI_EMBEDDING_INITIAL_BACKOFF_MS:500}
+      backoff-multiplier: ${GEMINI_EMBEDDING_BACKOFF_MULTIPLIER:2.0}
+      max-backoff-millis: ${GEMINI_EMBEDDING_MAX_BACKOFF_MS:8000}
+    chat:
+      provider: groq
+      api-key: ${GROQ_API_KEY:}
+      base-url: ${GROQ_CHAT_BASE_URL:https://api.groq.com/openai}
+      model: ${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}
+      temperature: ${GROQ_CHAT_TEMPERATURE:0.1}
+      max-tokens: ${GROQ_CHAT_MAX_TOKENS:1024}
+      connect-timeout-seconds: ${GROQ_CHAT_CONNECT_TIMEOUT_SECONDS:10}
+      read-timeout-seconds: ${GROQ_CHAT_READ_TIMEOUT_SECONDS:45}
+      max-retries: ${GROQ_CHAT_MAX_RETRIES:3}
+      initial-backoff-millis: ${GROQ_CHAT_INITIAL_BACKOFF_MS:500}
+      backoff-multiplier: ${GROQ_CHAT_BACKOFF_MULTIPLIER:2.0}
+      max-backoff-millis: ${GROQ_CHAT_MAX_BACKOFF_MS:8000}
+  rag:
+    retrieval:
+      vector-top-k: ${RAG_VECTOR_TOP_K:20}
+      keyword-top-k: ${RAG_KEYWORD_TOP_K:20}
+      final-top-k: ${RAG_FINAL_TOP_K:5}
+      rrf-k: ${RAG_RRF_K:60}
+      max-history-messages: ${RAG_MAX_HISTORY_MESSAGES:6}
+    cache:
+      enabled: ${RAG_CACHE_ENABLED:true}
+      ttl-seconds: ${RAG_CACHE_TTL_SECONDS:1800}
+    memory:
+      ttl-seconds: ${RAG_MEMORY_TTL_SECONDS:3600}
+      max-messages: ${RAG_MEMORY_MAX_MESSAGES:6}
+    rate-limit:
+      enabled: ${RAG_RATE_LIMIT_ENABLED:true}
+      capacity: ${RAG_RATE_LIMIT_CAPACITY:20}
+      refill-tokens: ${RAG_RATE_LIMIT_REFILL_TOKENS:20}
+      refill-period-seconds: ${RAG_RATE_LIMIT_REFILL_PERIOD_SECONDS:60}
+    streaming:
+      timeout-millis: ${RAG_STREAMING_TIMEOUT_MS:60000}
+  mcp:
+    enabled: true
+    server-url: ${MCP_SERVER_URL:http://localhost:8081}
+    request-timeout-seconds: ${MCP_CLIENT_REQUEST_TIMEOUT_SECONDS:15}
+
+# ── Logging ──
+logging:
+  level:
+    root: INFO
+    com.coderithm: INFO

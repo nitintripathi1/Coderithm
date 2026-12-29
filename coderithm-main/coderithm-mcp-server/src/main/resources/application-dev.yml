@@ -1,0 +1,10 @@
+# Development profile overrides
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.coderithm: INFO
+    org.springframework.web: INFO

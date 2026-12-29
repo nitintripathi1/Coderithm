@@ -1,0 +1,18 @@
+# Development profile overrides
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+
+logging:
+  level:
+    com.coderithm: INFO
+    org.springframework.web: INFO
